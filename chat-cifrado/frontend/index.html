@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7">
+<title>Xentanas — mensajes cifrados</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23111'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='700'>X</text></svg>">
+</head>
+<body>
+
+<main id="auth">
+  <form id="form" novalidate>
+    <div class="mark" aria-hidden="true">X</div>
+    <h1>Xentanas</h1>
+    <p>Mensajes cifrados de extremo a extremo. Solo tú y quien los recibe pueden leerlos.</p>
+
+    <label>Correo
+      <input id="email" type="email" required autocomplete="email" placeholder="tu@correo.com" inputmode="email">
+    </label>
+    <label>Contraseña
+      <input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
+    </label>
+    <label id="confirmWrap" hidden>Repite la contraseña
+      <input id="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Escribe la misma contraseña">
+    </label>
+
+    <div id="error" role="alert"></div>
+    <button id="submit" class="primary" type="submit">Entrar</button>
+    <button id="toggle" class="link" type="button">No tengo cuenta, registrarme</button>
+
+    <div class="trust">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="8.8" width="11" height="7.4" rx="2.2"/><path d="M7 8.8V7a3 3 0 0 1 6 0v1.8"/></svg>
+      Tus claves nunca salen de tu dispositivo
+    </div>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <aside>
+    <header class="bar brand-bar">
+      <div class="brand"><span class="mark sm" aria-hidden="true">X</span><strong>Xentanas</strong></div>
+      <button id="logout" class="icon" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <svg viewBox="0 0 20 20"><path d="M8 17H5.2A2.2 2.2 0 0 1 3 14.8V5.2A2.2 2.2 0 0 1 5.2 3H8"/><path d="m13.2 13.4 3.4-3.4-3.4-3.4"/><path d="M16.6 10H8"/></svg>
+      </button>
+    </header>
+
+    <div class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.4"/><path d="m13.2 13.2 3.3 3.3"/></svg>
+      <input id="search" placeholder="Buscar" aria-label="Buscar usuario" autocomplete="off">
+    </div>
+
+    <ul id="users"></ul>
+
+    <footer class="side-foot">
+      <div class="me">
+        <span class="avatar xs" id="meAvatar" aria-hidden="true">?</span>
+        <span id="me"></span>
+      </div>
+      <div class="enc">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="8.8" width="11" height="7.4" rx="2.2"/><path d="M7 8.8V7a3 3 0 0 1 6 0v1.8"/></svg>
+        Cifrado de extremo a extremo
+      </div>
+    </footer>
+  </aside>
+
+  <section>
+    <div id="empty">
+      <div class="empty-art" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="9"/><path d="m12 20 20 14 20-14"/></svg>
+      </div>
+      <h2>Elige una conversación</h2>
+      <p>Escribe, comparte fotos, stickers o tu ubicación. Todo se cifra en tu dispositivo antes de salir.</p>
+    </div>
+
+    <div id="chat" hidden>
+      <header class="bar chat-bar">
+        <button id="back" class="icon" type="button" aria-label="Volver">
+          <svg viewBox="0 0 20 20"><path d="m12.5 4.5-5.5 5.5 5.5 5.5"/></svg>
+        </button>
+        <span class="avatar" id="peerAvatar" aria-hidden="true">?</span>
+        <div class="peer-meta">
+          <strong id="peer"></strong>
+          <small id="status"></small>
+        </div>
+        <span class="lock" title="Cifrado de extremo a extremo" aria-label="Cifrado de extremo a extremo">
+          <svg viewBox="0 0 20 20"><rect x="4.5" y="8.8" width="11" height="7.4" rx="2.2"/><path d="M7 8.8V7a3 3 0 0 1 6 0v1.8"/></svg>
+        </span>
+      </header>
+
+      <div id="messages" aria-live="polite"></div>
+
+      <div id="tray" hidden></div>
+
+      <form id="send" autocomplete="off">
+        <div class="tools">
+          <button type="button" id="attach" class="icon" data-tray="photo" title="Enviar foto" aria-label="Enviar foto">
+            <svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="11" rx="3"/><circle cx="7.6" cy="8.6" r="1.4"/><path d="m4 13.5 3.6-3.4 3 2.7 2.2-2 3.2 2.9"/></svg>
+          </button>
+          <button type="button" id="emojiBtn" class="icon" data-tray="emoji" title="Emoji" aria-label="Emoji">
+            <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.8"/><path d="M7.4 12.1c.7.9 1.6 1.3 2.6 1.3s1.9-.4 2.6-1.3"/><path d="M7.6 8.1h.01M12.4 8.1h.01"/></svg>
+          </button>
+          <button type="button" id="stickerBtn" class="icon" data-tray="sticker" title="Stickers" aria-label="Stickers">
+            <svg viewBox="0 0 20 20"><rect x="3.2" y="3.8" width="13.6" height="12.4" rx="3.4"/><path d="M7.2 8.6h.01M12.8 8.6h.01"/><path d="M7.6 11.8c.7.8 1.5 1.2 2.4 1.2s1.7-.4 2.4-1.2"/></svg>
+          </button>
+          <button type="button" id="locBtn" class="icon" data-tray="loc" title="Compartir ubicación" aria-label="Compartir ubicación">
+            <svg viewBox="0 0 20 20"><path d="M10 17.2s5.2-4.7 5.2-9.4a5.2 5.2 0 1 0-10.4 0c0 4.7 5.2 9.4 5.2 9.4Z"/><circle cx="10" cy="7.7" r="1.9"/></svg>
+          </button>
+          <button type="button" id="mic" class="icon" title="Enviar audio" aria-label="Grabar y enviar audio">
+            <svg viewBox="0 0 20 20"><path d="M10 3.2a2.4 2.4 0 0 1 2.4 2.4v3.8a2.4 2.4 0 0 1-4.8 0V5.6A2.4 2.4 0 0 1 10 3.2Z"/><path d="M5.7 9.4a4.3 4.3 0 0 0 8.6 0"/><path d="M10 13.7v3.1"/></svg>
+          </button>
+        </div>
+
+        <textarea id="text" rows="1" maxlength="4000" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
+
+        <button id="sendBtn" class="send" type="submit" title="Enviar" aria-label="Enviar">
+          <svg viewBox="0 0 20 20"><path d="M10 16V4.6"/><path d="m5.4 9.2 4.6-4.6 4.6 4.6"/></svg>
+        </button>
+
+        <div id="rec" hidden>
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="recTime">0:00</span>
+          <span class="rec-hint">Grabando audio</span>
+          <button type="button" id="recCancel" class="icon" title="Cancelar" aria-label="Cancelar grabación">
+            <svg viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></svg>
+          </button>
+          <button type="button" id="recSend" class="send" title="Enviar audio" aria-label="Enviar audio">
+            <svg viewBox="0 0 20 20"><path d="M10 16V4.6"/><path d="m5.4 9.2 4.6-4.6 4.6 4.6"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<div id="lightbox" hidden>
+  <button id="closeLightbox" class="icon" type="button" aria-label="Cerrar">
+    <svg viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></svg>
+  </button>
+  <img id="lightboxImg" alt="Foto">
+</div>
+
+<div id="toast" hidden role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
